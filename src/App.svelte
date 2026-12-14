@@ -1,89 +1,78 @@
 <script>
-  import svelteLogo from './assets/svelte.svg'
-  import viteLogo from './assets/vite.svg'
-  import heroImg from './assets/hero.png'
-  import Counter from './lib/Counter.svelte'
+  let eventName = ''
+  let eventDate = ''
+  let csvFile = null
+  let fileInput
+  let error = ''
+  let uploaded = false
+
+  function selectFile(file) {
+    uploaded = false
+    error = ''
+    csvFile = null
+    if (!file) return
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      error = 'Please choose a CSV file.'
+      return
+    }
+    if (file.size === 0) {
+      error = 'Please choose a non-empty CSV file.'
+      return
+    }
+    csvFile = file
+  }
+
+  function uploadGuestList(event) {
+    event.preventDefault()
+    error = ''
+    if (!eventName.trim()) {
+      error = 'Please enter an event name.'
+      return
+    }
+    if (!csvFile) {
+      error = 'Please choose a CSV guest list.'
+      return
+    }
+    uploaded = true
+  }
 </script>
 
-<section id="center">
-  <div class="hero">
-    <img src={heroImg} class="base" width="170" height="179" alt="" />
-    <img src={svelteLogo} class="framework" alt="Svelte logo" />
-    <img src={viteLogo} class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/App.svelte</code> and save to test <code>HMR</code></p>
-  </div>
-  <Counter />
-</section>
+<svelte:head>
+  <title>Event Initialization · _arrived</title>
+  <meta name="description" content="Initialize your event with an event name, date, and CSV guest list." />
+</svelte:head>
 
-<div class="ticks"></div>
+<div class="frame">
+  <header>
+    <a class="brand" href="/" aria-label="arrived home">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 3v34M3 20h34M8 8l24 24M8 32 32 8" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+      </svg>
+      <span>_arrived</span>
+    </a>
+  </header>
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#documentation-icon"></use>
-    </svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank" rel="noreferrer">
-          <img class="logo" src={viteLogo} alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://svelte.dev/" target="_blank" rel="noreferrer">
-          <img class="button-icon" src={svelteLogo} alt="" />
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true">
-      <use href="/icons.svg#social-icon"></use>
-    </svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li>
-        <a href="https://github.com/vitejs/vite" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#github-icon"></use>
-          </svg>
-          GitHub
-        </a>
-      </li>
-      <li>
-        <a href="https://chat.vite.dev/" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#discord-icon"></use>
-          </svg>
-          Discord
-        </a>
-      </li>
-      <li>
-        <a href="https://x.com/vite_js" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#x-icon"></use>
-          </svg>
-          X.com
-        </a>
-      </li>
-      <li>
-        <a href="https://bsky.app/profile/vite.dev" target="_blank" rel="noreferrer">
-          <svg class="button-icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#bluesky-icon"></use>
-          </svg>
-          Bluesky
-        </a>
-      </li>
-    </ul>
-  </div>
-</section>
-
-<div class="ticks"></div>
-<section id="spacer"></section>
+  <main>
+    <h1>Event Initialization</h1>
+    <form onsubmit={uploadGuestList}>
+      <div class="field">
+        <label for="event-name">Event name</label>
+        <input id="event-name" type="text" placeholder="Enter event name" bind:value={eventName} required oninput={() => uploaded = false} />
+      </div>
+      <div class="field date-field">
+        <label for="event-date">Event date</label>
+        <input id="event-date" type="date" bind:value={eventDate} required aria-label="Event date" oninput={() => uploaded = false} />
+      </div>
+      <div class="import-box">
+        <label class="import-title" for="guest-list">Import guest list</label>
+        <p class="filename" aria-live="polite">{csvFile ? csvFile.name : 'No file selected'}</p>
+        <p class="file-hint" id="file-hint">Only .csv files are allowed</p>
+        <input class="file-input" id="guest-list" aria-describedby="file-hint" type="file" accept=".csv" bind:this={fileInput} onchange={(event) => selectFile(event.currentTarget.files[0])} />
+        <button class="choose-button" type="button" onclick={() => fileInput.click()}>Choose file</button>
+      </div>
+      <button class="upload-button" type="submit">Upload guest list</button>
+      {#if error}<p class="feedback error" role="alert">{error}</p>{/if}
+      {#if uploaded}<p class="feedback" role="status">Guest list selected for {eventName}. This prototype does not upload files to a server.</p>{/if}
+    </form>
+  </main>
+</div>
