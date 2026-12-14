@@ -37,6 +37,8 @@ header {
   line-height: 1;
 }
 .brand-mark { width: 36px; height: 36px; color: var(--orange); flex-shrink: 0; }
+.brand-details { display: flex; flex-direction: column; gap: 8px; }
+.event-header-date { font-size: 16px; line-height: 1.25; letter-spacing: 0; color: #5d5d57; }
 main { max-width: 994px; margin: 318px auto 0; padding-bottom: 80px; }
 h1 { font-size: 56px; font-weight: 400; letter-spacing: -1.7px; line-height: 1.2; margin: 0 0 33px; }
 .field { margin-bottom: 26px; }
@@ -82,18 +84,34 @@ button:enabled:hover { background: var(--orange); }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 1px solid var(--orange); outline-offset: 4px; }
 .feedback { font-size: 18px; line-height: 1.5; margin: 18px 0 0; }
 .error { color: #a92f16; }
+.import-complete { --orange: #ff6b1a; }
+main.imported { margin-top: 488px; }
+.guest-summary { background: #fff; border-radius: 20px; padding: 18px 30px 22px; }
+.guest-count { margin: 0 0 7px; font-size: 72px; line-height: 1.1; letter-spacing: -2px; }
+.guest-label { margin: 0; font-size: 27px; line-height: 32px; color: #5d5d57; }
+.start-button { width: 100%; padding: 19px 24px; margin-top: 33px; }
+.edit-event-button { display: block; margin: 32px auto 0; padding: 8px 18px; background: transparent; font-size: 20px; line-height: 28px; text-decoration: underline; text-underline-offset: 4px; }
+.edit-event-button:enabled:hover { background: #eaeae5; }
 @media (max-width: 1100px) {
   main { margin-left: 7.3%; margin-right: 7.3%; }
 }
 @media (max-height: 1100px) and (min-width: 701px) {
   main { margin-top: clamp(60px, 16vh, 180px); }
+  main.imported { margin-top: clamp(60px, 26vh, 286px); }
 }
 @media (max-width: 700px) {
   .frame { min-height: 100svh; }
   header { height: 88px; padding: 0 24px; }
   .brand { font-size: 34px; gap: 10px; letter-spacing: -1.5px; }
   .brand-mark { width: 27px; height: 27px; }
+  .brand-details { gap: 5px; }
+  .event-header-date { font-size: 13px; }
   main { margin: 100px 7.3% 0; padding-bottom: 60px; }
+  main.imported { margin-top: clamp(100px, 28vh, 280px); }
+  .guest-summary { padding: 20px; border-radius: 16px; }
+  .guest-count { font-size: 54px; }
+  .guest-label { font-size: 20px; line-height: 26px; }
+  .start-button { padding: 15px 20px; margin-top: 24px; }
   h1 { font-size: 34px; letter-spacing: -1px; margin-bottom: 30px; }
   label { font-size: 19px; line-height: 25px; margin-bottom: 9px; }
   input:not([type=file]) { height: 60px; font-size: 21px; border-radius: 12px; padding: 0 15px; }
