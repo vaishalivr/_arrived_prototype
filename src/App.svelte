@@ -2,7 +2,7 @@
   import { tick } from 'svelte'
   import { eventDateError } from './dateValidation.js'
   import DatePicker from './lib/DatePicker.svelte'
-  import { parseGuestCsv } from './csv.js'
+  import { attendanceCsv, parseGuestCsv } from './csv.js'
 
   let attendance = window.location.pathname === '/attendance'
   let search = ''
@@ -13,7 +13,18 @@
   let walkInEmail = ''
   let walkInEmailError = ''
   let ended = false
-  $: matches = guests.map((row, index) => ({ name: row[0], email: row[1] || '', index })).filter((guest) => guest.name.toLowerCase().includes(search.trim().toLowerCase()))
+  let confirmingEnd = false
+
+  function downloadAttendance() {
+    const csv = attendanceCsv(guests, checkedIn, walkIns)
+    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${eventName.trim().replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'event'}-attendance.csv`
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+  $: matches = guests.map((guest, index) => ({ name: [guest.firstName, guest.lastName].filter(Boolean).join(' '), email: guest.email, index })).filter((guest) => guest.name.toLowerCase().includes(search.trim().toLowerCase()))
 
   function checkIn(index) {
     const updated = new Set(checkedIn)
@@ -94,7 +105,7 @@
 </script>
 
 <svelte:head>
-  <title>{addingWalkIn ? 'Add walk-in' : attendance ? 'Attendance' : 'Event Initialization'} · _arrived</title>
+  <title>{ended ? 'Event ended' : confirmingEnd ? 'End event?' : addingWalkIn ? 'Add walk-in' : attendance ? 'Attendance' : 'Event Initialization'} · _arrived</title>
   <meta name="description" content="Initialize your event with an event name, date, and CSV guest list." />
 </svelte:head>
 
@@ -113,8 +124,24 @@
     </a>
   </header>
 
-  <main class:imported={uploaded && !attendance} class:attendance class:walk-in-screen={addingWalkIn}>
-    {#if attendance && addingWalkIn}
+  <main class:imported={uploaded && !attendance} class:attendance class:walk-in-screen={addingWalkIn} class:end-confirmation={confirmingEnd} class:event-ended={ended}>
+    {#if attendance && confirmingEnd}
+      <h1>End event?</h1>
+      <p class="end-description">This will close check-in for this event.</p>
+      <div class="end-actions">
+        <button class="secondary" type="button" onclick={() => confirmingEnd = false}>Keep check-in open</button>
+        <button type="button" onclick={() => { confirmingEnd = false; ended = true }}>End event</button>
+      </div>
+    {:else if attendance && ended}
+      <h1>Event ended</h1>
+      <p class="end-description">Check-in is closed.</p>
+      <div class="attendance-stats" aria-label="Final attendance">
+        <div><span>Registered</span><strong>{guests.length}</strong></div>
+        <div><span>Registered arrivals</span><strong>{checkedIn.size}</strong></div>
+        <div><span>Walk-ins</span><strong>{walkIns.length}</strong></div>
+      </div>
+      <button class="download-button" type="button" onclick={downloadAttendance}>Download CSV</button>
+    {:else if attendance && addingWalkIn}
       <button class="attendance-back" type="button" onclick={() => addingWalkIn = false}>← Attendance</button>
       <h1>Add walk-in</h1>
       <form class="walk-in-form" autocomplete="off" onsubmit={addWalkIn}>
@@ -130,14 +157,13 @@
         <button class="walk-in-submit" type="submit">Add and check in</button>
       </form>
     {:else if attendance}
-      <h1>{ended ? 'Event ended' : 'Attendance'}</h1>
+      <h1>Attendance</h1>
       <div class="attendance-stats" aria-live="polite">
         <div><span>Registered</span><strong>{guests.length}</strong></div>
         <div><span>Registered arrivals</span><strong>{checkedIn.size}</strong></div>
         <div><span>Walk-ins</span><strong>{walkIns.length}</strong></div>
       </div>
       <p class="total-arrivals" aria-live="polite">{checkedIn.size + walkIns.length} total arrivals</p>
-      {#if !ended}
         <label for="guest-search">Search by name</label>
         <input id="guest-search" type="search" bind:value={search} autocomplete="off" />
         {#if search.trim()}
@@ -154,9 +180,8 @@
         {/if}
         <div class="attendance-actions">
           <button class="secondary" class:walk-in-highlight={search.trim().length > 0 && matches.length === 0} type="button" onclick={() => { walkInName = matches.length === 0 ? search.trim() : ''; walkInEmail = ''; walkInEmailError = ''; addingWalkIn = true }}>Add walk-in</button>
-          <button class="secondary" type="button" onclick={() => ended = true}>End event</button>
+          <button class="secondary" type="button" onclick={() => confirmingEnd = true}>End event</button>
         </div>
-      {/if}
     {:else if uploaded}
       <section aria-label="Guest list summary" role="status">
         <div class="guest-summary">
