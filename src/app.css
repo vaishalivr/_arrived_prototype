@@ -137,3 +137,55 @@ main.imported { margin-top: 488px; }
 .calendar-grid button[aria-pressed=true] { background: var(--orange); }
 .calendar-grid button:enabled:hover, .calendar-header button:enabled:hover { background: color-mix(in srgb, var(--orange) 20%, white); }
 .weekday { font-size: 13px; color: #77736d; padding-bottom: 8px; }
+
+main.attendance { margin-top: 354px; }
+.attendance h1 { margin-bottom: 28px; }
+.attendance-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.attendance-stats > div { background: #fff; border-radius: 18px; padding: 20px 24px 24px; }
+.attendance-stats span { display: block; font-size: 27px; color: #5d5d57; line-height: 33px; }
+.attendance-stats strong { display: block; font-size: 48px; font-weight: 400; line-height: 1.15; margin-top: 4px; }
+.total-arrivals { font-size: 27px; color: #5d5d57; margin: 20px 0 26px; }
+.attendance label { margin-bottom: 12px; }
+.attendance input { color: #1e1e1e; }
+.guest-results { margin-top: 20px; max-height: 380px; overflow-y: auto; }
+.guest-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; min-height: 102px; border: 2px solid #dfe5ed; border-radius: 20px; margin-bottom: 12px; }
+.guest-name { display: block; font-size: 30px; line-height: 36px; }
+.guest-email { display: block; font-size: 25px; line-height: 31px; color: #5d5d57; overflow-wrap: anywhere; }
+.guest-row button { padding: 19px 28px; flex-shrink: 0; }
+.guest-row button[aria-pressed=true] { background: #e2e7dc; color: #536247; }
+.guest-row button[aria-pressed=true]:hover { background: #d4ddca; }
+.attendance-actions { display: flex; justify-content: space-between; gap: 16px; margin-top: 20px; }
+button.secondary { background: white; border: 2px solid #cfd9e6; color: #26364e; padding: 17px 30px; }
+button.secondary:hover { background: #f0f2f5; }
+main.walk-in-screen { margin-top: 402px; }
+.attendance-back { display: block; padding: 0; margin-bottom: 24px; background: transparent; color: #963b00; font-size: 27px; line-height: 33px; border-radius: 0; }
+.attendance-back:enabled:hover { background: transparent; text-decoration: underline; }
+.walk-in-screen h1 { margin-bottom: 26px; }
+.walk-in-form { margin: 0; }
+.walk-in-form .field { margin-bottom: 26px; }
+.walk-in-submit { width: 100%; padding: 19px 24px; margin-top: 4px; }
+.guest-results:has(> .feedback.error) { margin-top: 0; }
+@media (max-height: 1100px) and (min-width: 701px) { main.attendance { margin-top: clamp(60px, 22vh, 240px); } }
+@media (max-width: 700px) {
+  main.attendance { margin-top: 100px; }
+  .attendance-stats { gap: 8px; }
+  .attendance-stats > div { padding: 16px 12px; border-radius: 14px; }
+  .attendance-stats span { font-size: 16px; line-height: 22px; }
+  .attendance-stats strong { font-size: 34px; }
+  .total-arrivals { font-size: 20px; }
+  .guest-row { padding: 12px; gap: 10px; }
+  .guest-name { font-size: 22px; line-height: 28px; }
+  .guest-email { font-size: 16px; line-height: 22px; }
+  .guest-row button { padding: 12px 16px; font-size: 18px; }
+  button.secondary { padding: 12px 20px; font-size: 19px; }
+}
+
+@media (max-height: 1100px) and (min-width: 701px) { main.walk-in-screen { margin-top: clamp(60px, 25vh, 280px); } }
+@media (max-width: 700px) {
+  main.walk-in-screen { margin-top: 100px; }
+  .attendance-back { font-size: 19px; line-height: 25px; margin-bottom: 24px; }
+  .walk-in-submit { padding: 15px 20px; }
+}
+
+button.secondary.walk-in-highlight { background: var(--orange); border-color: var(--orange); color: #171717; }
+button.secondary.walk-in-highlight:hover { background: #f35e0d; border-color: #f35e0d; }

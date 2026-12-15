@@ -4,6 +4,35 @@
   import DatePicker from './lib/DatePicker.svelte'
   import { parseGuestCsv } from './csv.js'
 
+  let attendance = window.location.pathname === '/attendance'
+  let search = ''
+  let checkedIn = new Set()
+  let walkIns = []
+  let addingWalkIn = false
+  let walkInName = ''
+  let walkInEmail = ''
+  let walkInEmailError = ''
+  let ended = false
+  $: matches = guests.map((row, index) => ({ name: row[0], email: row[1] || '', index })).filter((guest) => guest.name.toLowerCase().includes(search.trim().toLowerCase()))
+
+  function checkIn(index) {
+    const updated = new Set(checkedIn)
+    if (updated.has(index)) updated.delete(index)
+    else updated.add(index)
+    checkedIn = updated
+  }
+
+  function addWalkIn(event) {
+    event.preventDefault()
+    walkInEmailError = walkInEmail.trim() ? (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(walkInEmail.trim()) ? '' : 'Please enter a valid email address.') : 'Please enter an email address.'
+    if (!walkInName.trim() || walkInEmailError) return
+    walkIns = [...walkIns, { name: walkInName.trim(), email: walkInEmail.trim() }]
+    walkInName = ''
+    walkInEmail = ''
+    search = ''
+    addingWalkIn = false
+  }
+
   let eventName = ''
   let nameError = ''
   let eventDate = ''
@@ -65,34 +94,77 @@
 </script>
 
 <svelte:head>
-  <title>Event Initialization · _arrived</title>
+  <title>{addingWalkIn ? 'Add walk-in' : attendance ? 'Attendance' : 'Event Initialization'} · _arrived</title>
   <meta name="description" content="Initialize your event with an event name, date, and CSV guest list." />
 </svelte:head>
 
-<div class="frame" class:import-complete={uploaded}>
+<div class="frame" class:import-complete={uploaded || attendance}>
   <header>
     <a class="brand" href="/" aria-label="arrived home">
       <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <path d="M20 3v34M3 20h34M8 8l24 24M8 32 32 8" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
       </svg>
       <span class="brand-details">
-        <span>{uploaded ? `_${eventName.trim()}` : '_arrived'}</span>
-        {#if uploaded}
+        <span>{uploaded || attendance ? `_${eventName.trim() || 'monologue'}` : '_arrived'}</span>
+        {#if uploaded && !attendance}
           <time class="event-header-date" datetime={eventDate}>{new Date(`${eventDate}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</time>
         {/if}
       </span>
     </a>
   </header>
 
-  <main class:imported={uploaded}>
-    {#if uploaded}
+  <main class:imported={uploaded && !attendance} class:attendance class:walk-in-screen={addingWalkIn}>
+    {#if attendance && addingWalkIn}
+      <button class="attendance-back" type="button" onclick={() => addingWalkIn = false}>← Attendance</button>
+      <h1>Add walk-in</h1>
+      <form class="walk-in-form" autocomplete="off" onsubmit={addWalkIn}>
+        <div class="field">
+          <label for="walk-in-name">Full name</label>
+          <input id="walk-in-name" autocomplete="off" bind:value={walkInName} required />
+        </div>
+        <div class="field">
+          <label for="walk-in-email">Email</label>
+          <input id="walk-in-email" type="email" autocomplete="off" placeholder="name@example.com" bind:value={walkInEmail} required aria-invalid={walkInEmailError ? 'true' : undefined} aria-describedby={walkInEmailError ? 'walk-in-email-error' : undefined} oninput={() => walkInEmailError = ''} oninvalid={(event) => { event.preventDefault(); walkInEmailError = walkInEmail.trim() ? 'Please enter a valid email address.' : 'Please enter an email address.' }} />
+          {#if walkInEmailError}<p id="walk-in-email-error" class="feedback error" role="alert">{walkInEmailError}</p>{/if}
+        </div>
+        <button class="walk-in-submit" type="submit">Add and check in</button>
+      </form>
+    {:else if attendance}
+      <h1>{ended ? 'Event ended' : 'Attendance'}</h1>
+      <div class="attendance-stats" aria-live="polite">
+        <div><span>Registered</span><strong>{guests.length}</strong></div>
+        <div><span>Registered arrivals</span><strong>{checkedIn.size}</strong></div>
+        <div><span>Walk-ins</span><strong>{walkIns.length}</strong></div>
+      </div>
+      <p class="total-arrivals" aria-live="polite">{checkedIn.size + walkIns.length} total arrivals</p>
+      {#if !ended}
+        <label for="guest-search">Search by name</label>
+        <input id="guest-search" type="search" bind:value={search} autocomplete="off" />
+        {#if search.trim()}
+        <div class="guest-results">
+          {#each matches as guest}
+            <div class="guest-row">
+              <div><span class="guest-name">{guest.name}</span><span class="guest-email">{guest.email}</span></div>
+              <button type="button" aria-pressed={checkedIn.has(guest.index)} aria-label={checkedIn.has(guest.index) ? `Undo check-in for ${guest.name}` : `Check in ${guest.name}`} title={checkedIn.has(guest.index) ? 'Click to undo check-in' : undefined} onclick={() => checkIn(guest.index)}>{checkedIn.has(guest.index) ? 'Checked in' : 'Check in'}</button>
+            </div>
+          {:else}
+            <p class="feedback error" role="alert">No guests found.</p>
+          {/each}
+        </div>
+        {/if}
+        <div class="attendance-actions">
+          <button class="secondary" class:walk-in-highlight={search.trim().length > 0 && matches.length === 0} type="button" onclick={() => { walkInName = matches.length === 0 ? search.trim() : ''; walkInEmail = ''; walkInEmailError = ''; addingWalkIn = true }}>Add walk-in</button>
+          <button class="secondary" type="button" onclick={() => ended = true}>End event</button>
+        </div>
+      {/if}
+    {:else if uploaded}
       <section aria-label="Guest list summary" role="status">
         <div class="guest-summary">
           <p class="guest-count">{guests.length}</p>
           <p class="guest-label">Registered guests</p>
         </div>
       </section>
-      <button class="start-button" type="button">Start Check-in</button>
+      <button class="start-button" type="button" onclick={() => { attendance = true; search = '' }}>Start Check-in</button>
       <button class="edit-event-button" type="button" onclick={editEvent}>Edit event</button>
     {:else}
     <h1>{editing ? 'Edit event' : 'Event Initialization'}</h1>
