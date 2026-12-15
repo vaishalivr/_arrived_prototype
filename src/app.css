@@ -142,15 +142,17 @@ main.attendance { margin-top: 354px; }
 .attendance h1 { margin-bottom: 28px; }
 .attendance-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .attendance-stats > div { background: #fff; border-radius: 18px; padding: 20px 24px 24px; }
-.attendance-stats span { display: block; font-size: 27px; color: #5d5d57; line-height: 33px; }
+.attendance-stats span { display: block; font-size: 24px; color: #5d5d57; line-height: 30px; white-space: nowrap; }
 .attendance-stats strong { display: block; font-size: 48px; font-weight: 400; line-height: 1.15; margin-top: 4px; }
 .total-arrivals { font-size: 27px; color: #5d5d57; margin: 20px 0 26px; }
 .attendance label { margin-bottom: 12px; }
 .attendance input { color: #1e1e1e; }
 .guest-results { margin-top: 20px; max-height: 380px; overflow-y: auto; }
 .guest-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; min-height: 102px; border: 2px solid #dfe5ed; border-radius: 20px; margin-bottom: 12px; }
-.guest-name { display: block; font-size: 30px; line-height: 36px; }
-.guest-email { display: block; font-size: 25px; line-height: 31px; color: #5d5d57; overflow-wrap: anywhere; }
+.guest-name { display: block; font-size: 26px; line-height: 32px; }
+.guest-details { min-width: 0; }
+.guest-comments { display: block; margin-top: 6px; font-size: 20px; line-height: 27px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.guest-email { display: block; font-size: 18px; line-height: 24px; color: #5d5d57; overflow-wrap: anywhere; }
 .guest-row button { padding: 19px 28px; flex-shrink: 0; }
 .guest-row button[aria-pressed=true] { background: #e2e7dc; color: #536247; }
 .guest-row button[aria-pressed=true]:hover { background: #d4ddca; }
@@ -170,12 +172,13 @@ main.walk-in-screen { margin-top: 402px; }
   main.attendance { margin-top: 100px; }
   .attendance-stats { gap: 8px; }
   .attendance-stats > div { padding: 16px 12px; border-radius: 14px; }
-  .attendance-stats span { font-size: 16px; line-height: 22px; }
+  .attendance-stats span { font-size: clamp(10px, 2.5vw, 15px); line-height: 21px; }
   .attendance-stats strong { font-size: 34px; }
   .total-arrivals { font-size: 20px; }
   .guest-row { padding: 12px; gap: 10px; }
-  .guest-name { font-size: 22px; line-height: 28px; }
-  .guest-email { font-size: 16px; line-height: 22px; }
+  .guest-name { font-size: 20px; line-height: 26px; }
+  .guest-email { font-size: 14px; line-height: 20px; }
+  .guest-comments { font-size: 16px; line-height: 22px; }
   .guest-row button { padding: 12px 16px; font-size: 18px; }
   button.secondary { padding: 12px 20px; font-size: 19px; }
 }
@@ -212,4 +215,31 @@ main.event-ended { margin-top: 460px; }
   .end-actions button.secondary { padding: 13px 20px; }
   .download-button { padding: 15px 20px; margin-top: 28px; }
   .event-ended .attendance-stats { margin-top: 28px; }
+}
+
+.guest-details { flex: 1; }
+.guest-row:has(.party-count) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, 1fr) auto; }
+.party-count { display: flex; align-items: center; gap: 0; flex-shrink: 0; }
+.guest-row .party-count { justify-self: center; }
+.party-count output { min-width: 24px; text-align: center; font-size: 20px; line-height: 28px; color: #c4c4c4; }
+.party-count.has-additional-guests output { color: #4568ff; }
+.party-count button { padding: 4px; width: 32px; height: 36px; border-radius: 4px; background: transparent; color: #808080; font-size: 22px; font-weight: 400; line-height: 1; }
+.party-count button:enabled:hover { background: #f1f1f1; }
+.party-count button:disabled { color: #c4c4c4; cursor: default; }
+@media (max-width: 700px) {
+  .guest-row:has(.party-count) { display: flex; flex-wrap: wrap; }
+  .guest-row:has(.party-count) .guest-details { flex-basis: calc(100% - 130px); }
+  .guest-row:has(.party-count) > button { margin-left: auto; }
+  .party-count output { font-size: 18px; }
+}
+
+.walk-in-party { display: flex; align-items: center; gap: 40px; }
+.walk-in-party > span { font-size: 27px; line-height: 33px; }
+.walk-in-party .party-count output { min-width: 32px; font-size: 27px; line-height: 33px; }
+.walk-in-party .party-count button { width: 40px; height: 40px; font-size: 27px; }
+@media (max-width: 700px) {
+  .walk-in-party { gap: 24px; }
+  .walk-in-party > span { font-size: 19px; line-height: 25px; }
+  .walk-in-party .party-count output { font-size: 21px; line-height: 27px; }
+  .walk-in-party .party-count button { width: 36px; height: 36px; font-size: 24px; }
 }

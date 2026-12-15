@@ -47,30 +47,44 @@ export function splitGuestName(name) {
 
 export function parseGuestCsv(text) {
   const [headers = [], ...rows] = parseRows(text)
-  const columns = headers.map((header) => header.trim().toLowerCase().replace(/[\s_-]+/g, ''))
-  const firstColumn = columns.indexOf('firstname')
-  const lastColumn = columns.indexOf('lastname')
-  const nameColumn = columns.findIndex((column) => ['name', 'fullname', 'guestname'].includes(column))
-  const emailColumn = columns.findIndex((column) => ['email', 'emailaddress'].includes(column))
-  if (firstColumn < 0 && lastColumn < 0 && nameColumn < 0) {
-    throw new Error('The CSV must include First name and Last name columns, or a Name column.')
+  const normalizeHeader = (header) => header.trim().toLowerCase().replace(/[\s_-]+/g, '')
+  const columns = headers.map(normalizeHeader)
+  const requiredHeaders = [
+    'Contact Email Address',
+    'How many are attending including yourself?',
+    'Full Name',
+    'Phone number',
+    'Any Comments',
+  ]
+  const missingHeaders = requiredHeaders.filter((header) => !columns.includes(normalizeHeader(header)))
+  if (missingHeaders.length) {
+    throw new Error(`The CSV is missing required columns: ${missingHeaders.join(', ')}.`)
   }
+  const nameColumn = columns.indexOf(normalizeHeader('Full Name'))
+  const emailColumn = columns.indexOf(normalizeHeader('Contact Email Address'))
+  const commentsColumn = columns.indexOf(normalizeHeader('Any Comments'))
+  const countColumn = columns.indexOf(normalizeHeader('How many are attending including yourself?'))
   return rows.map((row) => {
-    const name = firstColumn >= 0 || lastColumn >= 0
-      ? { firstName: (row[firstColumn] || '').trim(), lastName: (row[lastColumn] || '').trim() }
-      : splitGuestName(row[nameColumn] || '')
-    return { ...name, email: (row[emailColumn] || '').trim() }
+    const parsedCount = Number((row[countColumn] || '').trim())
+    const partySize = Number.isSafeInteger(parsedCount) && parsedCount > 0 ? parsedCount : 1
+    const name = splitGuestName(row[nameColumn] || '')
+    return { ...name, partySize, arrivalCount: partySize, email: (row[emailColumn] || '').trim(), comments: (row[commentsColumn] || '').trim() }
   })
 }
 
 // Quote every cell so names, commas, quotes and line breaks round-trip safely.
-export function attendanceCsv(guests, checkedIn, walkIns) {
+export function attendanceCsv(guests, checkedIn, walkIns, eventDetails) {
   const rows = [
-    ['First name', 'Last name', 'Email', 'Guest type', 'Checked in'],
-    ...guests.map((guest, index) => [guest.firstName, guest.lastName, guest.email, 'Registered', checkedIn.has(index) ? 'Yes' : 'No']),
+    ...(eventDetails ? [
+      ['Event name', eventDetails.eventName, '', '', '', ''],
+      ['Event date', eventDetails.eventDate, '', '', '', ''],
+      ['', '', '', '', '', ''],
+    ] : []),
+    ['First name', 'Last name', 'Email', 'Guest type', 'Checked in', 'Attendee count'],
+    ...guests.map((guest, index) => [guest.firstName, guest.lastName, guest.email, 'Registered', checkedIn.has(index) ? 'Yes' : 'No', guest.arrivalCount ?? 1]),
     ...walkIns.map((guest) => {
       const { firstName, lastName } = splitGuestName(guest.name)
-      return [firstName, lastName, guest.email, 'Walk-in', 'Yes']
+      return [firstName, lastName, guest.email, 'Walk-in', 'Yes', guest.arrivalCount ?? 1]
     }),
   ]
   return rows.map((row) => row.map((value) => {
