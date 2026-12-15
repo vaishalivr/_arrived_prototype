@@ -189,3 +189,27 @@ main.walk-in-screen { margin-top: 402px; }
 
 button.secondary.walk-in-highlight { background: var(--orange); border-color: var(--orange); color: #171717; }
 button.secondary.walk-in-highlight:hover { background: #f35e0d; border-color: #f35e0d; }
+
+/* End-event screens share the attendance shell and live totals. */
+main.end-confirmation { margin-top: 548px; }
+main.event-ended { margin-top: 460px; }
+.end-confirmation h1, .event-ended h1 { margin-bottom: 18px; }
+.end-description { margin: 0; color: #5d5d57; font-size: 30px; line-height: 36px; }
+.end-actions { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 38px; }
+.end-actions button { padding: 19px 38px; }
+.end-actions button.secondary { padding: 17px 26px; }
+.event-ended .attendance-stats { margin-top: 32px; }
+.download-button { width: 100%; padding: 19px 24px; margin-top: 38px; }
+@media (max-height: 1100px) and (min-width: 701px) {
+  main.end-confirmation { margin-top: clamp(80px, 34vh, 374px); }
+  main.event-ended { margin-top: clamp(80px, 28vh, 308px); }
+}
+@media (max-width: 700px) {
+  main.end-confirmation, main.event-ended { margin-top: clamp(100px, 24vh, 220px); }
+  .end-description { font-size: 21px; line-height: 28px; }
+  .end-actions { gap: 16px; margin-top: 28px; }
+  .end-actions button { padding: 15px 26px; }
+  .end-actions button.secondary { padding: 13px 20px; }
+  .download-button { padding: 15px 20px; margin-top: 28px; }
+  .event-ended .attendance-stats { margin-top: 28px; }
+}
