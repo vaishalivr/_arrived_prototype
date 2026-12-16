@@ -200,10 +200,10 @@
           {#each matches as guest}
             <div class="guest-row">
               <div class="guest-details"><span class="guest-name">{guest.name}</span><span class="guest-email">{guest.email}</span>{#if guest.comments}<span class="guest-comments">{guest.comments}</span>{/if}</div>
-                <div class="party-count" class:has-additional-guests={guest.arrivalCount > 1} role="group" aria-label={`Additional guests with ${guest.name}`}>
-                  <button type="button" aria-label={`Reduce additional guests with ${guest.name}`} disabled={guest.arrivalCount <= 1} onclick={() => adjustArrivalCount(guest.index, -1)}>−</button>
-                  <output aria-live="polite" aria-label="Additional guests" title="Additional guests, excluding the named person">{guest.arrivalCount - 1}</output>
-                  <button type="button" aria-label={`Increase additional guests with ${guest.name}`} onclick={() => adjustArrivalCount(guest.index, 1)}>+</button>
+                <div class="party-count" class:has-additional-guests={guest.arrivalCount > 1} role="group" aria-label={`Guest count for ${guest.name}`}>
+                  <button type="button" aria-label={`Reduce guest count for ${guest.name}`} disabled={guest.arrivalCount <= 1} onclick={() => adjustArrivalCount(guest.index, -1)}>−</button>
+                  <output aria-live="polite" aria-label="Total guests" title="Total guests, including the named person">{guest.arrivalCount}</output>
+                  <button type="button" aria-label={`Increase guest count for ${guest.name}`} onclick={() => adjustArrivalCount(guest.index, 1)}>+</button>
                 </div>
               <button type="button" aria-pressed={checkedIn.has(guest.index)} aria-label={checkedIn.has(guest.index) ? `Undo check-in for ${guest.name}` : `Check in ${guest.name}`} title={checkedIn.has(guest.index) ? 'Click to undo check-in' : undefined} onclick={() => checkIn(guest.index)}>{checkedIn.has(guest.index) ? 'Checked in' : 'Check in'}</button>
             </div>
