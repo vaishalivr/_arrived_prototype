@@ -73,13 +73,8 @@ export function parseGuestCsv(text) {
 }
 
 // Quote every cell so names, commas, quotes and line breaks round-trip safely.
-export function attendanceCsv(guests, checkedIn, walkIns, eventDetails) {
+export function attendanceCsv(guests, checkedIn, walkIns) {
   const rows = [
-    ...(eventDetails ? [
-      ['Event name', eventDetails.eventName, '', '', '', ''],
-      ['Event date', eventDetails.eventDate, '', '', '', ''],
-      ['', '', '', '', '', ''],
-    ] : []),
     ['First name', 'Last name', 'Email', 'Guest type', 'Checked in', 'Attendee count'],
     ...guests.map((guest, index) => [guest.firstName, guest.lastName, guest.email, 'Registered', checkedIn.has(index) ? 'Yes' : 'No', guest.arrivalCount ?? 1]),
     ...walkIns.map((guest) => {

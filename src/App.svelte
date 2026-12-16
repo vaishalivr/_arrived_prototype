@@ -15,14 +15,11 @@
   let confirmingEnd = false
 
   function downloadAttendance() {
-    const csv = attendanceCsv(guests, checkedIn, walkIns, {
-      eventName: eventName.trim() || 'Event',
-      eventDate: new Date(`${currentDate()}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-    })
+    const csv = attendanceCsv(guests, checkedIn, walkIns)
     const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' }))
     const link = document.createElement('a')
     link.href = url
-    link.download = `${eventName.trim().replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'event'}-attendance.csv`
+    link.download = `${eventName.trim().replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'event'}-${eventDate}.csv`
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
