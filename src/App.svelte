@@ -23,7 +23,7 @@
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
-  $: matches = guests.map((guest, index) => ({ name: [guest.firstName, guest.lastName].filter(Boolean).join(' '), email: guest.email, comments: guest.comments, partySize: guest.partySize, arrivalCount: guest.arrivalCount, index })).filter((guest) => guest.name.toLowerCase().includes(search.trim().toLowerCase()))
+  $: matches = guests.map((guest, index) => ({ name: [guest.firstName, guest.lastName].filter(Boolean).join(' '), email: guest.email, comments: guest.comments, arrivalCount: guest.arrivalCount, index })).filter((guest) => guest.name.toLowerCase().includes(search.trim().toLowerCase()))
 
   $: walkInCount = walkIns.reduce((total, guest) => total + (guest.arrivalCount ?? 1), 0)
   $: registeredCount = guests.reduce((total, guest) => total + (guest.partySize ?? 1), 0)
@@ -124,7 +124,7 @@
 </script>
 
 <svelte:head>
-  <title>{ended ? 'Event ended' : confirmingEnd ? 'End event?' : addingWalkIn ? 'Add walk-in' : attendance ? 'Attendance' : 'Event Initialization'} · _arrived</title>
+  <title>_arrived</title>
   <meta name="description" content="Initialize your event with an event name, date, and CSV guest list." />
 </svelte:head>
 
