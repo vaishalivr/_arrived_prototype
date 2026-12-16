@@ -47,8 +47,6 @@ export function splitGuestName(name) {
 
 export function parseGuestCsv(text) {
   const [headers = [], ...rows] = parseRows(text)
-  const normalizeHeader = (header) => header.trim().toLowerCase().replace(/[\s_-]+/g, '')
-  const columns = headers.map(normalizeHeader)
   const requiredHeaders = [
     'Contact Email Address',
     'How many are attending including yourself?',
@@ -56,6 +54,8 @@ export function parseGuestCsv(text) {
     'Phone number',
     'Any Comments',
   ]
+  const normalizeHeader = (header) => header.toLowerCase().replace(/\s+/g, '')
+  const columns = headers.map(normalizeHeader)
   const missingHeaders = requiredHeaders.filter((header) => !columns.includes(normalizeHeader(header)))
   if (missingHeaders.length) {
     throw new Error(`The CSV is missing required columns: ${missingHeaders.join(', ')}.`)
