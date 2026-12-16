@@ -1,5 +1,5 @@
 <script>
-  import { tick } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import { attendanceCsv, parseGuestCsv } from './csv.js'
 
   let attendance = window.location.pathname === '/attendance'
@@ -65,6 +65,11 @@
   }
 
   let eventDate = currentDate()
+  let headerDate = currentDate()
+  onMount(() => {
+    const timer = setInterval(() => headerDate = currentDate(), 1000)
+    return () => clearInterval(timer)
+  })
   let csvFile = null
   let error = ''
   let uploaded = false
@@ -134,9 +139,7 @@
       </svg>
       <span class="brand-details">
         <span>{uploaded || attendance ? `_${eventName.trim() || 'monologue'}` : '_arrived'}</span>
-        {#if uploaded && !attendance}
-          <time class="event-header-date" datetime={eventDate}>{new Date(`${eventDate}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</time>
-        {/if}
+        <time class="event-header-date" datetime={headerDate}>{new Date(`${headerDate}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</time>
       </span>
     </a>
   </header>
